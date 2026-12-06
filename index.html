@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#111215" />
+  <meta name="theme-color" content="#1f2026" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>ConjuVal — Валенсийские глаголы (AVL)</title>
@@ -12,39 +12,39 @@
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #111215;
-      --surface: #1c1e24;
-      --surface-alt: #24262e;
-      --card-bg: #202227;
-      --card-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
-      --tool-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-      --tool-color: #7c818c;
-      --text: #f3f4f6;
-      --text-secondary: #8e929e;
-      --text-muted: #686d78;
-      --separator: rgba(255, 255, 255, 0.08);
-      --accent: #ff7a29;
-      --accent-soft: rgba(255, 122, 41, 0.16);
+      --bg: #1f2026;
+      --surface: #282a32;
+      --surface-alt: #32343e;
+      --card-bg: #17181d;
+      --card-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      --tool-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      --tool-color: #848794;
+      --text: #e6e7ec;
+      --text-secondary: #8f929e;
+      --text-muted: #686b77;
+      --separator: rgba(255, 255, 255, 0.07);
+      --accent: #ff8c24;
+      --accent-soft: rgba(255, 140, 36, 0.16);
       --blue: #0a84ff;
       --error: #ff5c5c;
       --success: #4cd964;
       --irr: #ff6b7a;
-      --track-bg: #262830;
-      --tab-bg: rgba(21, 22, 26, 0.92);
-      --search-bg: #1f2128;
+      --track-bg: #32343e;
+      --tab-bg: #272931;
+      --search-bg: #282a32;
 
-      --pill-present-bg: #1b323a;
-      --pill-present-fg: #63c5da;
-      --pill-futur-bg: #362816;
-      --pill-futur-fg: #f59e0b;
-      --pill-perfet-bg: #2b213a;
+      --pill-present-bg: #203744;
+      --pill-present-fg: #6eb5d6;
+      --pill-futur-bg: #3b2d1b;
+      --pill-futur-fg: #f0a13a;
+      --pill-perfet-bg: #2f2542;
       --pill-perfet-fg: #a78bfa;
-      --pill-imperfet-bg: #1c2a3e;
+      --pill-imperfet-bg: #203047;
       --pill-imperfet-fg: #60a5fa;
-      --pill-imperatiu-bg: #381f2a;
+      --pill-imperatiu-bg: #3c222e;
       --pill-imperatiu-fg: #f472b6;
-      --pill-mood-bg: #2c2f36;
-      --pill-mood-fg: #b8bcc6;
+      --pill-mood-bg: #2c2e37;
+      --pill-mood-fg: #a6a9b6;
     }
 
     html[data-theme="light"] {
@@ -330,20 +330,20 @@
 
     .pills-row {
       position: absolute;
-      top: -16px;
+      top: -20px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       z-index: 3;
       white-space: nowrap;
     }
 
     .pill {
-      font-size: 0.86rem;
+      font-size: 1.05rem;
       font-weight: 600;
-      padding: 6px 16px;
+      padding: 8px 20px;
       border-radius: 999px;
       letter-spacing: 0.01em;
     }
@@ -470,7 +470,7 @@
       height: 54px;
       border-radius: 17px;
       border: none;
-      background: var(--card-bg);
+      background: var(--surface);
       box-shadow: var(--tool-shadow);
       color: var(--tool-color);
       display: inline-flex;
@@ -2130,7 +2130,7 @@
         document.documentElement.setAttribute('data-theme', state.settings.theme);
         const metaTheme = document.querySelector('meta[name="theme-color"]');
         if (metaTheme) {
-          metaTheme.setAttribute('content', state.settings.theme === 'dark' ? '#111215' : '#f2f2f7');
+          metaTheme.setAttribute('content', state.settings.theme === 'dark' ? '#1f2026' : '#f2f2f7');
         }
         document.querySelectorAll('#themeSegment .seg-btn').forEach(b => {
           b.classList.toggle('active', b.dataset.themeVal === state.settings.theme);
