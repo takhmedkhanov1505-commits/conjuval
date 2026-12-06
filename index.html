@@ -568,6 +568,33 @@
     }
 
     /* ==================== KEYBOARD OPEN COMPACT MODE (iOS) ==================== */
+    /* Плавная анимация окна при открытии/закрытии клавиатуры */
+    .app-shell {
+      transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .practice-center {
+      transition: gap 0.28s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .verb-infinitive,
+    .verb-translation,
+    .pronoun-label {
+      transition: font-size 0.28s cubic-bezier(0.22, 1, 0.36, 1), margin 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .input-card {
+      transition: min-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease;
+    }
+
+    .tools-row {
+      transition: gap 0.28s cubic-bezier(0.22, 1, 0.36, 1), margin 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tool-btn {
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), height 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.14s ease, color 0.16s ease, opacity 0.16s ease;
+    }
+
     .app-shell.keyboard-open .tab-bar {
       display: none;
     }
@@ -605,7 +632,7 @@
     }
 
     .app-shell.keyboard-open .verb-infinitive {
-      font-size: 1.75rem;
+      font-size: 2.15rem;
       line-height: 1.1;
     }
 
@@ -614,14 +641,14 @@
     }
 
     .app-shell.keyboard-open .input-card {
-      min-height: 132px;
-      border-radius: 24px;
-      padding: 22px 18px 14px;
+      min-height: 156px;
+      border-radius: 26px;
+      padding: 28px 18px 18px;
     }
 
     .app-shell.keyboard-open .pronoun-label {
-      font-size: 1.45rem;
-      margin-bottom: 8px;
+      font-size: 1.7rem;
+      margin-bottom: 10px;
     }
 
     .app-shell.keyboard-open .mirror-field {
