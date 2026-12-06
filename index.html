@@ -41,6 +41,8 @@
       --pill-perfet-fg: #a78bfa;
       --pill-imperfet-bg: #1c2a3e;
       --pill-imperfet-fg: #60a5fa;
+      --pill-imperatiu-bg: #381f2a;
+      --pill-imperatiu-fg: #f472b6;
       --pill-mood-bg: #2c2f36;
       --pill-mood-fg: #b8bcc6;
     }
@@ -75,6 +77,8 @@
       --pill-perfet-fg: #6d28d9;
       --pill-imperfet-bg: #dbeafe;
       --pill-imperfet-fg: #1d4ed8;
+      --pill-imperatiu-bg: #fce7f3;
+      --pill-imperatiu-fg: #be185d;
       --pill-mood-bg: #e5e7eb;
       --pill-mood-fg: #4b5563;
     }
@@ -338,6 +342,7 @@
     .pill-futur { background: var(--pill-futur-bg); color: var(--pill-futur-fg); }
     .pill-perfet { background: var(--pill-perfet-bg); color: var(--pill-perfet-fg); }
     .pill-imperfet { background: var(--pill-imperfet-bg); color: var(--pill-imperfet-fg); }
+    .pill-imperatiu { background: var(--pill-imperatiu-bg); color: var(--pill-imperatiu-fg); }
     .pill-mood { background: var(--pill-mood-bg); color: var(--pill-mood-fg); }
 
     .input-card {
@@ -1505,6 +1510,14 @@
           pillClass: 'pill-present',
           name: 'Present de Subjuntiu',
           example: 'Espere que pugues vindre.'
+        },
+        {
+          id: 'imperatiu',
+          pill: 'Imperatiu',
+          mood: 'Imperatiu',
+          pillClass: 'pill-imperatiu',
+          name: 'Imperatiu',
+          example: 'Parla valencià! / Vine ací!'
         }
       ];
 
@@ -1580,7 +1593,7 @@
             dailyGoal: 50,
             sound: true,
             displayMode: 'both',
-            tenses: { present: true, perifrastic: true, imperfet: true, futur: true, subjuntiu: true },
+            tenses: { present: true, perifrastic: true, imperfet: true, futur: true, subjuntiu: true, imperatiu: true },
             groups: { ar: true, er: true, ir: true },
             types: { regular: true, irregular: true },
             pronouns: [true, true, true, true, true, true]
@@ -1719,7 +1732,9 @@
 
         for (const verb of verbs) {
           for (const tense of tenses) {
+            if (!verb.tenses[tense.id]) continue;
             for (const pronoun of pronouns) {
+              if (!verb.tenses[tense.id][pronoun.idx]) continue;
               const key = verb.id + ':' + tense.id + ':' + pronoun.idx;
               let w = state.progress.weights[key] || 3;
               if (key === prevKey && verbs.length * tenses.length * pronouns.length > 1) {
@@ -1729,6 +1744,12 @@
               totalWeight += w;
             }
           }
+        }
+
+        if (!pool.length) {
+          currentCard = null;
+          renderEmptyPractice();
+          return;
         }
 
         let r = Math.random() * totalWeight;
@@ -1786,7 +1807,12 @@
         elPillTense.className = 'pill ' + currentCard.tense.pillClass;
         elPillMood.textContent = currentCard.tense.mood;
 
-        elPronounLabel.textContent = currentCard.pronoun.label;
+        let pronounText = currentCard.pronoun.label;
+        if (currentCard.tense.id === 'imperatiu') {
+          if (currentCard.pronoun.idx === 2) pronounText = 'vosté';
+          else if (currentCard.pronoun.idx === 5) pronounText = 'vostés';
+        }
+        elPronounLabel.textContent = pronounText;
         elAvlTip.textContent = '';
 
         elInputCard.classList.remove('solved');
@@ -2001,8 +2027,17 @@
         const container = document.getElementById('conjRows');
         container.innerHTML = '';
         const list = currentConjVerb.tenses[currentConjTense];
+        if (!list) return;
 
         list.forEach((item, idx) => {
+          if (!item) return;
+
+          let pronounText = PRONOUNS[idx].label;
+          if (currentConjTense === 'imperatiu') {
+            if (idx === 2) pronounText = 'vosté';
+            else if (idx === 5) pronounText = 'vostés';
+          }
+
           const wrap = document.createElement('div');
           wrap.className = 'conj-item';
 
@@ -2011,7 +2046,7 @@
           btn.innerHTML =
             '<span class="conj-pronoun">' +
               '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6" /></svg>' +
-              '<span>' + PRONOUNS[idx].label + '</span>' +
+              '<span>' + pronounText + '</span>' +
             '</span>' +
             '<span class="conj-form' + (item.irr ? ' irr' : '') + '">' + item.f + '</span>';
 
