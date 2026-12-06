@@ -245,7 +245,9 @@
     .practice-screen {
       flex-direction: column;
       justify-content: space-between;
+      overflow: hidden;
       padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      transition: padding-bottom 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .practice-screen.active {
@@ -568,39 +570,28 @@
     }
 
     /* ==================== KEYBOARD OPEN COMPACT MODE (iOS) ==================== */
-    /* Плавная анимация окна при открытии/закрытии клавиатуры */
-    .app-shell {
-      transition: height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
     .practice-center {
-      transition: gap 0.28s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: gap 0.25s cubic-bezier(0.22, 1, 0.36, 1), padding 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .verb-infinitive,
-    .verb-translation,
-    .pronoun-label {
-      transition: font-size 0.28s cubic-bezier(0.22, 1, 0.36, 1), margin 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    .card-stage {
+      transition: margin-top 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .input-card {
-      transition: min-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease;
+      transition: min-height 0.25s cubic-bezier(0.22, 1, 0.36, 1), padding 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.18s ease;
     }
 
     .tools-row {
-      transition: gap 0.28s cubic-bezier(0.22, 1, 0.36, 1), margin 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: gap 0.25s cubic-bezier(0.22, 1, 0.36, 1), margin 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .tool-btn {
-      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), height 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.14s ease, color 0.16s ease, opacity 0.16s ease;
-    }
-
-    .app-shell.keyboard-open .tab-bar {
-      display: none;
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), height 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.14s ease, color 0.16s ease, opacity 0.16s ease;
     }
 
     .app-shell.keyboard-open .practice-screen {
-      padding-bottom: 0;
+      padding-bottom: var(--kb-height, 0px);
     }
 
     .app-shell.keyboard-open .btn-close-kb {
@@ -613,7 +604,6 @@
 
     .app-shell.keyboard-open .goal-meta {
       padding-top: 4px;
-      font-size: 0.78rem;
     }
 
     .app-shell.keyboard-open .practice-center {
@@ -627,27 +617,17 @@
       gap: 2px;
     }
 
-    .app-shell.keyboard-open .verb-translation {
-      font-size: 0.92rem;
-    }
-
-    .app-shell.keyboard-open .verb-infinitive {
-      font-size: 2.15rem;
-      line-height: 1.1;
-    }
-
     .app-shell.keyboard-open .card-stage {
-      margin-top: 8px;
+      margin-top: 16px;
     }
 
     .app-shell.keyboard-open .input-card {
-      min-height: 156px;
+      min-height: 142px;
       border-radius: 26px;
-      padding: 28px 18px 18px;
+      padding: 26px 18px 14px;
     }
 
     .app-shell.keyboard-open .pronoun-label {
-      font-size: 1.7rem;
       margin-bottom: 10px;
     }
 
@@ -655,19 +635,9 @@
       min-height: 40px;
     }
 
-    .app-shell.keyboard-open .mirror-display {
-      font-size: 1.65rem;
-      min-height: 36px;
-    }
-
-    .app-shell.keyboard-open .caret {
-      height: 1.65rem;
-    }
-
     .app-shell.keyboard-open .avl-tip {
       margin-top: 6px;
       min-height: 16px;
-      font-size: 0.76rem;
     }
 
     .app-shell.keyboard-open .tools-row {
@@ -676,14 +646,14 @@
     }
 
     .app-shell.keyboard-open .tool-btn {
-      width: 44px;
-      height: 44px;
+      width: 46px;
+      height: 46px;
       border-radius: 14px;
     }
 
     .app-shell.keyboard-open .tool-btn svg {
-      width: 20px;
-      height: 20px;
+      width: 21px;
+      height: 21px;
     }
 
     .app-shell.keyboard-open .action-bar {
@@ -699,20 +669,6 @@
 
     .app-shell.keyboard-open .rate-group {
       gap: 8px;
-    }
-
-    .empty-filter-box {
-      text-align: center;
-      padding: 36px 20px;
-      background: var(--surface);
-      border-radius: 22px;
-      width: 100%;
-    }
-
-    .empty-filter-box p {
-      color: var(--text-secondary);
-      margin: 10px 0 18px;
-      font-size: 0.92rem;
     }
 
     /* ==================== VERBS LIST SCREEN ==================== */
@@ -2345,15 +2301,21 @@
       function updateViewportForKeyboard() {
         if (!window.visualViewport) return;
         const vv = window.visualViewport;
-        const isKeyboardOpen = (window.innerHeight - vv.height) > 120;
+        const kbHeight = Math.max(0, window.innerHeight - vv.height);
+        const isKeyboardOpen = kbHeight > 120;
 
         if (isKeyboardOpen) {
-          elAppShell.style.height = vv.height + 'px';
+          elAppShell.style.setProperty('--kb-height', kbHeight + 'px');
           elAppShell.classList.add('keyboard-open');
           window.scrollTo(0, 0);
+          requestAnimationFrame(() => {
+            const top = window.visualViewport ? window.visualViewport.offsetTop : 0;
+            elAppShell.style.transform = top > 0 ? 'translateY(' + top + 'px)' : '';
+          });
         } else {
           elAppShell.classList.remove('keyboard-open');
-          elAppShell.style.height = '';
+          elAppShell.style.setProperty('--kb-height', '0px');
+          elAppShell.style.transform = '';
         }
       }
 
@@ -2361,6 +2323,11 @@
         window.visualViewport.addEventListener('resize', updateViewportForKeyboard);
         window.visualViewport.addEventListener('scroll', updateViewportForKeyboard);
       }
+
+      elAnswerInput.addEventListener('focus', () => {
+        setTimeout(updateViewportForKeyboard, 60);
+        setTimeout(updateViewportForKeyboard, 250);
+      });
 
       elBtnPrev.addEventListener('click', () => {
         if (!historyStack.length) return;
@@ -2537,6 +2504,7 @@
       });
 
       // Init
+      document.getElementById('verbSearch').disabled = true;
       renderSettingsUI();
       renderVerbsList();
       updateGoalUI();
