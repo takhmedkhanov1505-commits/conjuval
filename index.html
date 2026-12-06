@@ -104,6 +104,10 @@
       flex-direction: column;
       background: var(--bg);
       overflow: hidden;
+    }@media (display-mode: standalone) {
+      html, body, .app-shell {
+        height: 100vh;
+      }
     }
 
     /* Screens */
@@ -1104,20 +1108,10 @@
 
     /* ==================== BOTTOM TAB BAR ==================== */
     .tab-bar {
-      position: fixed;
+      position: absolute;
       bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 480px;
-      background: var(--tab-bg);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid var(--separator);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-      z-index: 20;
+      left: 0;
+      right: 0;
     }
 
     .tab-btn {
@@ -2288,7 +2282,7 @@
           window.scrollTo(0, 0);
         } else {
           elAppShell.classList.remove('keyboard-open');
-          elAppShell.style.height = '100%';
+          elAppShell.style.height = '';
         }
       }
 
@@ -2336,12 +2330,12 @@
       });
 
       // Open / close subscreens
-      document.querySelectorAll('[data-close-sub]').forEach(btn => {
+      document.querySelectorAll('[data-open-sub]').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.getElementById(btn.dataset.closeSub).classList.remove('open');
+          document.getElementById(btn.dataset.openSub).classList.add('open');
         });
       });
-      
+
       // Swipe right from left edge to close subscreens (iOS-like)
       document.querySelectorAll('.subscreen').forEach(sub => {
         let startX = 0;
