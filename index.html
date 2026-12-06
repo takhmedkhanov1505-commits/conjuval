@@ -149,8 +149,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 52px;
-      padding: 0 12px;
+      min-height: calc(52px + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) 12px 0;
       flex-shrink: 0;
       border-bottom: 1px solid var(--separator);
       background: var(--bg);
@@ -236,6 +236,7 @@
 
     .goal-wrap {
       flex-shrink: 0;
+      padding-top: env(safe-area-inset-top);
     }
 
     .goal-track {
@@ -680,7 +681,7 @@
 
     /* ==================== VERBS LIST SCREEN ==================== */
     .screen-header {
-      padding: 16px 16px 10px;
+      padding: calc(16px + env(safe-area-inset-top)) 16px 10px;
       flex-shrink: 0;
     }
 
@@ -2335,10 +2336,78 @@
       });
 
       // Open / close subscreens
-      document.querySelectorAll('[data-open-sub]').forEach(btn => {
+      document.querySelectorAll('[data-close-sub]').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.getElementById(btn.dataset.openSub).classList.add('open');
+          document.getElementById(btn.dataset.closeSub).classList.remove('open');
         });
+      });
+      
+      // Swipe right from left edge to close subscreens (iOS-like)
+      document.querySelectorAll('.subscreen').forEach(sub => {
+        let startX = 0;
+        let startY = 0;
+        let currentX = 0;
+        let isTracking = false;
+        let isHorizontalSwipe = false;
+
+        sub.addEventListener('touchstart', (e) => {
+          if (!sub.classList.contains('open') || e.touches.length !== 1) return;
+          const touch = e.touches[0];
+          const edgeX = touch.clientX - sub.getBoundingClientRect().left;
+          if (edgeX < 0 || edgeX >= 45) return;
+
+          startX = touch.clientX;
+          startY = touch.clientY;
+          currentX = 0;
+          isTracking = true;
+          isHorizontalSwipe = false;
+        }, { passive: true });
+
+        sub.addEventListener('touchmove', (e) => {
+          if (!isTracking || e.touches.length !== 1) return;
+          const touch = e.touches[0];
+          const deltaX = touch.clientX - startX;
+          const deltaY = touch.clientY - startY;
+
+          if (!isHorizontalSwipe) {
+            if (Math.abs(deltaY) > Math.abs(deltaX) || deltaX < -8) {
+              isTracking = false;
+              return;
+            }
+            if (deltaX > 8) {
+              isHorizontalSwipe = true;
+              sub.style.transition = 'none';
+            } else {
+              return;
+            }
+          }
+
+          if (isHorizontalSwipe) {
+            e.preventDefault();
+            currentX = Math.max(0, deltaX);
+            sub.style.transform = 'translateX(' + currentX + 'px)';
+          }
+        }, { passive: false });
+
+        function finishSwipe() {
+          if (!isTracking) return;
+          isTracking = false;
+
+          if (!isHorizontalSwipe) return;
+          isHorizontalSwipe = false;
+
+          sub.style.transition = '';
+          void sub.offsetWidth;
+
+          if (currentX > 65) {
+            sub.classList.remove('open');
+          }
+          sub.style.transform = '';
+          currentX = 0;
+        }
+
+        sub.addEventListener('touchend', finishSwipe);
+        sub.addEventListener('touchcancel', finishSwipe);
       });
 
       document.querySelectorAll('[data-close-sub]').forEach(btn => {
