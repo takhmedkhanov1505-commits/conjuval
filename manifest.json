@@ -1,0 +1,15 @@
+{
+  "name": "ConjuVal",
+  "short_name": "ConjuVal",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#111215",
+  "theme_color": "#111215",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

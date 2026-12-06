@@ -1,0 +1,2417 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#111215" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ConjuVal — Валенсийские глаголы (AVL)</title>
+  <meta name="apple-mobile-web-app-title" content="ConjuVal" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #111215;
+      --surface: #1c1e24;
+      --surface-alt: #24262e;
+      --card-bg: #202227;
+      --card-shadow: 0 14px 34px rgba(0, 0, 0, 0.35);
+      --tool-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+      --tool-color: #7c818c;
+      --text: #f3f4f6;
+      --text-secondary: #8e929e;
+      --text-muted: #686d78;
+      --separator: rgba(255, 255, 255, 0.08);
+      --accent: #ff7a29;
+      --accent-soft: rgba(255, 122, 41, 0.16);
+      --blue: #0a84ff;
+      --error: #ff5c5c;
+      --success: #4cd964;
+      --irr: #ff6b7a;
+      --track-bg: #262830;
+      --tab-bg: rgba(21, 22, 26, 0.92);
+      --search-bg: #1f2128;
+
+      --pill-present-bg: #1b323a;
+      --pill-present-fg: #63c5da;
+      --pill-futur-bg: #362816;
+      --pill-futur-fg: #f59e0b;
+      --pill-perfet-bg: #2b213a;
+      --pill-perfet-fg: #a78bfa;
+      --pill-imperfet-bg: #1c2a3e;
+      --pill-imperfet-fg: #60a5fa;
+      --pill-mood-bg: #2c2f36;
+      --pill-mood-fg: #b8bcc6;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f2f2f7;
+      --surface: #ffffff;
+      --surface-alt: #ececf1;
+      --card-bg: #ffffff;
+      --card-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+      --tool-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --tool-color: #6b7280;
+      --text: #111827;
+      --text-secondary: #6b7280;
+      --text-muted: #9ca3af;
+      --separator: rgba(17, 24, 39, 0.09);
+      --accent: #ff7a29;
+      --accent-soft: rgba(255, 122, 41, 0.14);
+      --blue: #007aff;
+      --error: #e53935;
+      --success: #28a745;
+      --irr: #d81b60;
+      --track-bg: #dcdce2;
+      --tab-bg: rgba(249, 249, 251, 0.94);
+      --search-bg: #e5e5ea;
+
+      --pill-present-bg: #e0f4f8;
+      --pill-present-fg: #0e7490;
+      --pill-futur-bg: #fef3c7;
+      --pill-futur-fg: #b45309;
+      --pill-perfet-bg: #ede9fe;
+      --pill-perfet-fg: #6d28d9;
+      --pill-imperfet-bg: #dbeafe;
+      --pill-imperfet-fg: #1d4ed8;
+      --pill-mood-bg: #e5e7eb;
+      --pill-mood-fg: #4b5563;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      position: relative;
+      height: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      overflow: hidden;
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(82px + env(safe-area-inset-bottom));
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* Overlay subscreens (Conjugation table & Settings subscreens) */
+    .subscreen {
+      position: absolute;
+      inset: 0;
+      background: var(--bg);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .subscreen.open {
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    .subscreen-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 16px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    /* iOS Navigation Header */
+    .ios-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 52px;
+      padding: 0 12px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--separator);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 6px 4px;
+      min-width: 74px;
+    }
+
+    .nav-back svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .nav-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      padding: 0 6px;
+    }
+
+    .nav-right {
+      min-width: 74px;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .icon-inline-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      padding: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-inline-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ==================== PRACTICE SCREEN ==================== */
+    .practice-screen {
+      flex-direction: column;
+      justify-content: space-between;
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+    }
+
+    .practice-screen.active {
+      display: flex;
+    }
+
+    .goal-wrap {
+      flex-shrink: 0;
+    }
+
+    .goal-track {
+      width: calc(100% - 32px);
+      height: 6px;
+      margin: 14px 16px 0;
+      background: var(--track-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .goal-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .goal-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 16px 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .practice-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 8px 16px 10px;
+      gap: 24px;
+    }
+
+    .verb-header {
+      text-align: center;
+      min-height: 70px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .verb-translation {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    .verb-infinitive {
+      font-size: 2.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+
+    .verb-infinitive.hidden-text,
+    .verb-translation.hidden-text {
+      visibility: hidden;
+    }
+
+    /* Card + overlapping pills */
+    .card-stage {
+      position: relative;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .pills-row {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 3;
+      white-space: nowrap;
+    }
+
+    .pill {
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 6px 16px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+
+    .pill-present { background: var(--pill-present-bg); color: var(--pill-present-fg); }
+    .pill-futur { background: var(--pill-futur-bg); color: var(--pill-futur-fg); }
+    .pill-perfet { background: var(--pill-perfet-bg); color: var(--pill-perfet-fg); }
+    .pill-imperfet { background: var(--pill-imperfet-bg); color: var(--pill-imperfet-fg); }
+    .pill-mood { background: var(--pill-mood-bg); color: var(--pill-mood-fg); }
+
+    .input-card {
+      position: relative;
+      width: 100%;
+      min-height: 205px;
+      background: var(--card-bg);
+      border-radius: 30px;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 22px 30px;
+      cursor: text;
+      transition: transform 0.18s ease;
+    }
+
+    .pronoun-label {
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 18px;
+      text-align: center;
+      letter-spacing: -0.01em;
+      user-select: none;
+    }
+
+    .mirror-field {
+      position: relative;
+      width: 100%;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .real-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 1.9rem;
+      text-align: center;
+      caret-color: transparent;
+      z-index: 2;
+    }
+
+    .mirror-display {
+      font-size: 1.95rem;
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      text-align: center;
+      word-break: break-word;
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      min-height: 44px;
+      pointer-events: none;
+    }
+
+    .char-ok { color: var(--text); }
+    .char-err { color: var(--error); }
+    .char-done { color: var(--success); }
+
+    .caret {
+      display: inline-block;
+      width: 2.5px;
+      height: 1.95rem;
+      background: var(--accent);
+      border-radius: 2px;
+      margin-left: 2px;
+      opacity: 0;
+    }
+
+    .input-card.focused .caret {
+      animation: blinkCaret 1.05s infinite;
+    }
+
+    .input-card.solved .caret {
+      display: none;
+    }
+
+    @keyframes blinkCaret {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .avl-tip {
+      margin-top: 12px;
+      min-height: 20px;
+      font-size: 0.8rem;
+      color: var(--accent);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    /* 3 Tool Buttons */
+    .tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      margin-top: 4px;
+    }
+
+    .tool-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 17px;
+      border: none;
+      background: var(--card-bg);
+      box-shadow: var(--tool-shadow);
+      color: var(--tool-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, color 0.16s ease, opacity 0.16s ease;
+    }
+
+    .tool-btn:active {
+      transform: scale(0.93);
+    }
+
+    .tool-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    .tool-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Action Bar (above Tab Bar) */
+    .action-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px 12px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 11px 18px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.13s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-clear {
+      background: var(--surface);
+      color: var(--text-secondary);
+    }
+
+    .btn-hint {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .rate-group {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .rate-group.visible {
+      display: flex;
+    }
+
+    .btn-hard {
+      flex: 1;
+      background: rgba(255, 92, 92, 0.18);
+      color: var(--error);
+    }
+
+    .btn-easy {
+      flex: 1;
+      background: rgba(76, 217, 100, 0.18);
+      color: var(--success);
+    }
+
+    .btn-close-kb {
+      display: none;
+      background: var(--surface);
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    /* ==================== KEYBOARD OPEN COMPACT MODE (iOS) ==================== */
+    .app-shell.keyboard-open .tab-bar {
+      display: none;
+    }
+
+    .app-shell.keyboard-open .practice-screen {
+      padding-bottom: 0;
+    }
+
+    .app-shell.keyboard-open .btn-close-kb {
+      display: inline-flex;
+    }
+
+    .app-shell.keyboard-open .goal-track {
+      margin-top: 8px;
+    }
+
+    .app-shell.keyboard-open .goal-meta {
+      padding-top: 4px;
+      font-size: 0.78rem;
+    }
+
+    .app-shell.keyboard-open .practice-center {
+      padding: 4px 16px 4px;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .app-shell.keyboard-open .verb-header {
+      min-height: auto;
+      gap: 2px;
+    }
+
+    .app-shell.keyboard-open .verb-translation {
+      font-size: 0.92rem;
+    }
+
+    .app-shell.keyboard-open .verb-infinitive {
+      font-size: 1.75rem;
+      line-height: 1.1;
+    }
+
+    .app-shell.keyboard-open .card-stage {
+      margin-top: 8px;
+    }
+
+    .app-shell.keyboard-open .pills-row {
+      top: -13px;
+      gap: 8px;
+    }
+
+    .app-shell.keyboard-open .pill {
+      font-size: 0.78rem;
+      padding: 4px 12px;
+    }
+
+    .app-shell.keyboard-open .input-card {
+      min-height: 132px;
+      border-radius: 24px;
+      padding: 22px 18px 14px;
+    }
+
+    .app-shell.keyboard-open .pronoun-label {
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+    }
+
+    .app-shell.keyboard-open .mirror-field {
+      min-height: 40px;
+    }
+
+    .app-shell.keyboard-open .mirror-display {
+      font-size: 1.65rem;
+      min-height: 36px;
+    }
+
+    .app-shell.keyboard-open .caret {
+      height: 1.65rem;
+    }
+
+    .app-shell.keyboard-open .avl-tip {
+      margin-top: 6px;
+      min-height: 16px;
+      font-size: 0.76rem;
+    }
+
+    .app-shell.keyboard-open .tools-row {
+      gap: 18px;
+      margin-top: 0;
+    }
+
+    .app-shell.keyboard-open .tool-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+    }
+
+    .app-shell.keyboard-open .tool-btn svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .app-shell.keyboard-open .action-bar {
+      padding: 6px 16px 8px;
+      gap: 8px;
+    }
+
+    .app-shell.keyboard-open .action-btn {
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    .app-shell.keyboard-open .rate-group {
+      gap: 8px;
+    }
+
+    .empty-filter-box {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--surface);
+      border-radius: 22px;
+      width: 100%;
+    }
+
+    .empty-filter-box p {
+      color: var(--text-secondary);
+      margin: 10px 0 18px;
+      font-size: 0.92rem;
+    }
+
+    /* ==================== VERBS LIST SCREEN ==================== */
+    .screen-header {
+      padding: 16px 16px 10px;
+      flex-shrink: 0;
+    }
+
+    .screen-title {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 12px;
+      width: 18px;
+      height: 18px;
+      stroke: var(--text-secondary);
+      fill: none;
+      stroke-width: 2;
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--search-bg);
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px 10px 38px;
+      color: var(--text);
+      font-size: 0.96rem;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .ios-group {
+      background: var(--surface);
+      border-radius: 16px;
+      overflow: hidden;
+      margin: 0 16px 18px;
+      flex-shrink: 0;
+    }
+
+    .subscreen-body .ios-group {
+      margin: 0 0 18px;
+    }
+
+    .ios-section-title {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      padding: 12px 24px 7px;
+    }
+
+    .subscreen-body .ios-section-title {
+      padding: 10px 10px 7px;
+    }
+
+    .ios-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      background: transparent;
+      border: none;
+      width: 100%;
+      text-align: left;
+      color: var(--text);
+      font-size: 0.98rem;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .ios-row + .ios-row::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 0;
+      height: 1px;
+      background: var(--separator);
+    }
+
+    .ios-row.static-row {
+      cursor: default;
+    }
+
+    .verb-row-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .status-dot.learned { background: var(--success); }
+    .status-dot.review { background: var(--accent); }
+
+    .verb-row-right {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chevron {
+      width: 16px;
+      height: 16px;
+      stroke: var(--text-muted);
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* ==================== CONJUGATION TABLE SUBSCREEN ==================== */
+    .conj-meta {
+      text-align: center;
+      padding: 6px 0 14px;
+    }
+
+    .conj-ru {
+      font-size: 1.02rem;
+      color: var(--text-secondary);
+    }
+
+    .conj-es {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .conj-note-box {
+      background: var(--surface);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+
+    .tense-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .tense-tabs::-webkit-scrollbar { display: none; }
+
+    .tense-tab-btn {
+      flex-shrink: 0;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .tense-tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .conj-item {
+      position: relative;
+    }
+
+    .conj-item + .conj-item::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 0;
+      height: 1px;
+      background: var(--separator);
+    }
+
+    .conj-row-btn {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.98rem;
+    }
+
+    .conj-pronoun {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+    }
+
+    .conj-pronoun svg {
+      width: 14px;
+      height: 14px;
+      stroke: var(--text-muted);
+      fill: none;
+      stroke-width: 2.3;
+      transition: transform 0.2s ease;
+    }
+
+    .conj-item.expanded .conj-pronoun svg {
+      transform: rotate(90deg);
+      stroke: var(--accent);
+    }
+
+    .conj-form {
+      font-weight: 600;
+      font-size: 1.04rem;
+      color: var(--text);
+    }
+
+    .conj-form.irr {
+      color: var(--irr);
+    }
+
+    .conj-accordion {
+      display: none;
+      padding: 0 16px 14px 38px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .conj-item.expanded .conj-accordion {
+      display: block;
+    }
+
+    .conj-alt-line {
+      margin-top: 6px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .mini-speak-btn {
+      margin-top: 8px;
+      background: var(--surface-alt);
+      border: none;
+      border-radius: 8px;
+      color: var(--text);
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* ==================== SETTINGS & IOS SWITCHES ==================== */
+    .ios-switch {
+      position: relative;
+      width: 50px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .ios-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .ios-slider {
+      position: absolute;
+      inset: 0;
+      background: #3a3d47;
+      border-radius: 999px;
+      transition: background 0.22s ease;
+      cursor: pointer;
+    }
+
+    html[data-theme="light"] .ios-slider {
+      background: #d1d5db;
+    }
+
+    .ios-slider::before {
+      content: "";
+      position: absolute;
+      width: 26px;
+      height: 26px;
+      left: 2px;
+      top: 2px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      transition: transform 0.22s ease;
+    }
+
+    .ios-switch input:checked + .ios-slider {
+      background: var(--accent);
+    }
+
+    .ios-switch input:checked + .ios-slider::before {
+      transform: translateX(20px);
+    }
+
+    .row-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .row-sub {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    .row-sub-plain {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .row-value {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      font-size: 0.94rem;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .filter-summary-banner {
+      background: var(--surface);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-count-badge {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .checkmark {
+      width: 20px;
+      height: 20px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+    }
+
+    .ios-row.selected .checkmark {
+      opacity: 1;
+    }
+
+    .danger-btn {
+      width: calc(100% - 32px);
+      margin: 6px 16px 24px;
+      padding: 14px;
+      border: none;
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--error);
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ==================== BOTTOM TAB BAR ==================== */
+    .tab-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--tab-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--separator);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 2px 0;
+    }
+
+    .tab-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.85;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tab-btn.active {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== PRACTICE SCREEN ==================== -->
+    <section id="screen-practice" class="screen practice-screen active">
+      <div class="goal-wrap">
+        <div class="goal-track">
+          <div id="goalFill" class="goal-fill"></div>
+        </div>
+        <div class="goal-meta">
+          <span>Ежедневная цель</span>
+          <span id="goalCounter">0 / 50</span>
+        </div>
+      </div>
+
+      <div id="practiceCenter" class="practice-center">
+        <div class="verb-header">
+          <div id="verbTranslation" class="verb-translation">говорить</div>
+          <div id="verbInfinitive" class="verb-infinitive">parlar</div>
+        </div>
+
+        <div class="card-stage">
+          <div class="pills-row">
+            <span id="pillTense" class="pill pill-present">Present</span>
+            <span id="pillMood" class="pill pill-mood">Indicatiu</span>
+          </div>
+
+          <div id="inputCard" class="input-card">
+            <div id="pronounLabel" class="pronoun-label">jo</div>
+            <div class="mirror-field">
+              <input
+                id="answerInput"
+                class="real-input"
+                type="text"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                spellcheck="false"
+                enterkeyhint="done"
+                aria-label="Введите спряжение глагола"
+              />
+              <div id="mirrorDisplay" class="mirror-display"><span class="caret"></span></div>
+            </div>
+            <div id="avlTip" class="avl-tip"></div>
+          </div>
+        </div>
+
+        <div class="tools-row">
+          <button id="btnPrev" class="tool-btn" title="Предыдущая карточка" aria-label="Предыдущая карточка">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M12 7v5l3 2" />
+            </svg>
+          </button>
+          <button id="btnTable" class="tool-btn" title="Таблица спряжения" aria-label="Таблица спряжения">
+            <svg viewBox="0 0 24 24">
+              <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v18H4.5A2.5 2.5 0 0 1 2 18.5z" />
+              <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v18h7.5a2.5 2.5 0 0 0 2.5-2.5z" />
+            </svg>
+          </button>
+          <button id="btnSpeak" class="tool-btn" title="Озвучить (ca-ES)" aria-label="Озвучить">
+            <svg viewBox="0 0 24 24">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path d="M18.8 5.8a9 9 0 0 1 0 12.4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="actionBar" class="action-bar">
+        <button id="btnClear" class="action-btn btn-clear">Очистить</button>
+        <button id="btnHint" class="action-btn btn-hint">Подсказка</button>
+
+        <div id="rateGroup" class="rate-group">
+          <button id="btnCloseKb" class="action-btn btn-close-kb">Закрыть</button>
+          <button id="btnHard" class="action-btn btn-hard">👎 Сложно</button>
+          <button id="btnEasy" class="action-btn btn-easy">👍 Легко</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VERBS LIST SCREEN ==================== -->
+    <section id="screen-verbs" class="screen">
+      <div class="screen-header">
+        <h1 class="screen-title">Глаголы</h1>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+          <input id="verbSearch" class="search-input" type="search" placeholder="Поиск" autocomplete="off" />
+        </div>
+      </div>
+      <div id="verbsListContainer" class="ios-group"></div>
+    </section>
+
+    <!-- ==================== SETTINGS SCREEN ==================== -->
+    <section id="screen-settings" class="screen">
+      <div class="screen-header">
+        <h1 class="screen-title">Настройки</h1>
+      </div>
+
+      <div class="ios-section-title">Основное</div>
+      <div class="ios-group">
+        <div class="ios-row static-row">
+          <span>Оформление</span>
+          <div class="segmented" id="themeSegment">
+            <button class="seg-btn active" data-theme-val="dark">Тёмная</button>
+            <button class="seg-btn" data-theme-val="light">Светлая</button>
+          </div>
+        </div>
+        <div class="ios-row static-row">
+          <span>Ежедневная цель</span>
+          <div class="segmented" id="goalSegment">
+            <button class="seg-btn" data-goal-val="20">20</button>
+            <button class="seg-btn active" data-goal-val="50">50</button>
+            <button class="seg-btn" data-goal-val="100">100</button>
+          </div>
+        </div>
+        <div class="ios-row static-row">
+          <span>Звук</span>
+          <label class="ios-switch">
+            <input id="toggleSound" type="checkbox" checked />
+            <span class="ios-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="ios-section-title">Практика спряжений</div>
+      <div class="ios-group">
+        <button class="ios-row" data-open-sub="sub-tenses">
+          <span>Времена</span>
+          <span class="row-value">
+            <span id="tensesSummary">5 из 5</span>
+            <svg class="chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6" /></svg>
+          </span>
+        </button>
+        <button class="ios-row" data-open-sub="sub-filters">
+          <span>Фильтры глаголов</span>
+          <span class="row-value">
+            <span id="filtersSummary">15 гл.</span>
+            <svg class="chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6" /></svg>
+          </span>
+        </button>
+        <button class="ios-row" data-open-sub="sub-display">
+          <span>Переводы и инфинитивы</span>
+          <span class="row-value">
+            <span id="displaySummary">Оба</span>
+            <svg class="chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6" /></svg>
+          </span>
+        </button>
+      </div>
+
+      <div class="ios-section-title">Статистика</div>
+      <div class="ios-group">
+        <div class="ios-row static-row">
+          <span>Серия без ошибок</span>
+          <span id="statStreak" class="row-value">0</span>
+        </div>
+        <div class="ios-row static-row">
+          <span>Выучено глаголов</span>
+          <span id="statLearned" class="row-value">0 / 15</span>
+        </div>
+      </div>
+
+      <button id="btnResetProgress" class="danger-btn">Сбросить прогресс</button>
+    </section>
+
+    <!-- ==================== SUBSCREEN: CONJUGATION TABLE ==================== -->
+    <div id="sub-conjugation" class="subscreen">
+      <div class="ios-nav">
+        <button class="nav-back" data-close-sub="sub-conjugation">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6" /></svg>
+          <span>Назад</span>
+        </button>
+        <div id="conjTitle" class="nav-title">parlar</div>
+        <div class="nav-right">
+          <button id="conjSpeakBtn" class="icon-inline-btn" aria-label="Озвучить инфинитив">
+            <svg viewBox="0 0 24 24">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+              <path d="M18.8 5.8a9 9 0 0 1 0 12.4" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="subscreen-body">
+        <div class="conj-meta">
+          <div id="conjRu" class="conj-ru"></div>
+          <div id="conjEs" class="conj-es"></div>
+        </div>
+        <div id="conjNote" class="conj-note-box"></div>
+        <div id="conjTenseTabs" class="tense-tabs"></div>
+        <div id="conjRows" class="ios-group"></div>
+      </div>
+    </div>
+
+    <!-- ==================== SUBSCREEN: TENSES ==================== -->
+    <div id="sub-tenses" class="subscreen">
+      <div class="ios-nav">
+        <button class="nav-back" data-close-sub="sub-tenses">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6" /></svg>
+          <span>Назад</span>
+        </button>
+        <div class="nav-title">Времена</div>
+        <div class="nav-right"></div>
+      </div>
+      <div class="subscreen-body">
+        <div id="tensesToggleList" class="ios-group"></div>
+      </div>
+    </div>
+
+    <!-- ==================== SUBSCREEN: VERB FILTERS ==================== -->
+    <div id="sub-filters" class="subscreen">
+      <div class="ios-nav">
+        <button class="nav-back" data-close-sub="sub-filters">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6" /></svg>
+          <span>Назад</span>
+        </button>
+        <div class="nav-title">Фильтры глаголов</div>
+        <div class="nav-right"></div>
+      </div>
+      <div class="subscreen-body">
+        <div class="filter-summary-banner">
+          <div>
+            <div style="font-weight: 600;">Доступно глаголов</div>
+            <div class="row-sub-plain">по выбранным фильтрам</div>
+          </div>
+          <div id="filterCountBadge" class="filter-count-badge">15</div>
+        </div>
+
+        <div class="ios-section-title">Окончания</div>
+        <div class="ios-group" id="groupFiltersList"></div>
+
+        <div class="ios-section-title">Тип спряжения</div>
+        <div class="ios-group" id="typeFiltersList"></div>
+
+        <div class="ios-section-title">Местоимения</div>
+        <div class="ios-group" id="pronounFiltersList"></div>
+      </div>
+    </div>
+
+    <!-- ==================== SUBSCREEN: DISPLAY MODE ==================== -->
+    <div id="sub-display" class="subscreen">
+      <div class="ios-nav">
+        <button class="nav-back" data-close-sub="sub-display">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6" /></svg>
+          <span>Назад</span>
+        </button>
+        <div class="nav-title">Переводы и инфинитивы</div>
+        <div class="nav-right"></div>
+      </div>
+      <div class="subscreen-body">
+        <div class="ios-group" id="displayModeList">
+          <button class="ios-row" data-display-mode="both">
+            <span>Показывать перевод и инфинитив</span>
+            <svg class="checkmark" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+          </button>
+          <button class="ios-row" data-display-mode="hide-translation">
+            <span>Скрывать перевод</span>
+            <svg class="checkmark" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+          </button>
+          <button class="ios-row" data-display-mode="hide-infinitive">
+            <span>Скрывать валенсийский инфинитив</span>
+            <svg class="checkmark" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== BOTTOM TAB BAR ==================== -->
+    <nav class="tab-bar" aria-label="Навигация">
+      <button class="tab-btn active" data-tab="practice">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 10V5.5l4 2.8a7.8 7.8 0 0 1 6 0l4-2.8V10a7 7 0 0 1-14 0z" />
+          <circle cx="9.5" cy="12" r="0.8" fill="currentColor" stroke="none" />
+          <circle cx="14.5" cy="12" r="0.8" fill="currentColor" stroke="none" />
+          <path d="M10.5 14.5c.7.6 2.3.6 3 0" />
+        </svg>
+        <span>Практика</span>
+      </button>
+      <button class="tab-btn" data-tab="verbs">
+        <svg viewBox="0 0 24 24">
+          <rect x="4" y="4" width="16" height="16" rx="2.5" />
+          <line x1="8" y1="9" x2="16" y2="9" />
+          <line x1="8" y1="12.5" x2="16" y2="12.5" />
+          <line x1="8" y1="16" x2="13" y2="16" />
+        </svg>
+        <span>Глаголы</span>
+      </button>
+      <button class="tab-btn" data-tab="settings">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        <span>Настройки</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="verbs.js"></script>
+  <script>
+    (function () {
+      if (typeof VERBS === 'undefined' || !Array.isArray(VERBS)) {
+        document.getElementById('practiceCenter').innerHTML =
+          '<div class="empty-filter-box"><h3>Файл verbs.js не найден</h3><p>Положите файл <b>verbs.js</b> в ту же папку, что и <b>index.html</b>, и обновите страницу.</p></div>';
+        return;
+      }
+
+      const STORAGE_KEY = 'conjuval_state_v4';
+
+      const TENSES = [
+        {
+          id: 'present',
+          pill: 'Present',
+          mood: 'Indicatiu',
+          pillClass: 'pill-present',
+          name: "Present d'Indicatiu",
+          example: 'Jo parle valencià cada dia.'
+        },
+        {
+          id: 'perifrastic',
+          pill: 'Pretèrit Perfet',
+          mood: 'Indicatiu',
+          pillClass: 'pill-perfet',
+          name: 'Pretèrit Perfet Perifràstic',
+          example: 'Ahir vaig anar a la platja.'
+        },
+        {
+          id: 'imperfet',
+          pill: 'Imperfet',
+          mood: 'Indicatiu',
+          pillClass: 'pill-imperfet',
+          name: "Imperfet d'Indicatiu",
+          example: 'Quan era menut, parlava molt.'
+        },
+        {
+          id: 'futur',
+          pill: 'Futur',
+          mood: 'Indicatiu',
+          pillClass: 'pill-futur',
+          name: 'Futur Simple',
+          example: 'Demà vindré a València.'
+        },
+        {
+          id: 'subjuntiu',
+          pill: 'Present',
+          mood: 'Subjuntiu',
+          pillClass: 'pill-present',
+          name: 'Present de Subjuntiu',
+          example: 'Espere que pugues vindre.'
+        }
+      ];
+
+      const PRONOUNS = [
+        { idx: 0, label: 'jo', example: 'jo parle' },
+        { idx: 1, label: 'tu', example: 'tu parles' },
+        { idx: 2, label: 'ell / ella', example: 'ell parla' },
+        { idx: 3, label: 'nosaltres', example: 'nosaltres parlem' },
+        { idx: 4, label: 'vosaltres', example: 'vosaltres parleu' },
+        { idx: 5, label: 'ells / elles', example: 'ells parlen' }
+      ];
+
+      const CENTRAL_TRAPS = {
+        parlo: 'В норме AVL используется окончание -e: parle.',
+        dono: 'В норме AVL используется окончание -e: done.',
+        parli: 'В валенсийском Subjuntiu — parle (не parli).',
+        parlis: 'В валенсийском Subjuntiu — parles (не parlis).',
+        parlin: 'В валенсийском Subjuntiu — parlen (не parlin).',
+        doni: 'В валенсийском Subjuntiu — done (не doni).',
+        donis: 'В валенсийском Subjuntiu — dones (не donis).',
+        donin: 'В валенсийском Subjuntiu — donen (не donin).',
+        sigui: 'В норме AVL — siga (или sia).',
+        siguis: 'В норме AVL — sigues (или sies).',
+        siguin: 'В норме AVL — siguen (или sien).',
+        estigui: 'В норме AVL — estiga.',
+        estiguis: 'В норме AVL — estigues.',
+        estiguin: 'В норме AVL — estiguen.',
+        hagi: 'В норме AVL — haja.',
+        hagis: 'В норме AVL — hages.',
+        hagin: 'В норме AVL — hagen.',
+        vagi: 'В норме AVL — vaja.',
+        vagis: 'В норме AVL — vages.',
+        vagin: 'В норме AVL — vagen.',
+        faci: 'В норме AVL — faça.',
+        facis: 'В норме AVL — faces.',
+        facin: 'В норме AVL — facen.',
+        digui: 'В норме AVL — diga.',
+        diguis: 'В норме AVL — digues.',
+        diguin: 'В норме AVL — diguen.',
+        pugui: 'В норме AVL — puga.',
+        puguis: 'В норме AVL — pugues.',
+        puguin: 'В норме AVL — puguen.',
+        vulgui: 'В норме AVL — vulga / vullga.',
+        vulguis: 'В норме AVL — vulgues / vullgues.',
+        vulguin: 'В норме AVL — vulguen / vullguen.',
+        vingui: 'В норме AVL — vinga.',
+        vinguis: 'В норме AVL — vingues.',
+        vinguin: 'В норме AVL — vinguen.',
+        vegi: 'В норме AVL — veja.',
+        vegis: 'В норме AVL — veges.',
+        vegin: 'В норме AVL — vegen.',
+        prengui: 'В норме AVL — prenga.',
+        prenguis: 'В норме AVL — prengues.',
+        prenguin: 'В норме AVL — prenguen.',
+        surto: 'В валенсийском используется eixir → isc.',
+        surts: 'В валенсийском используется eixir → ixes.',
+        surt: 'В валенсийском используется eixir → ix.',
+        surti: 'В норме AVL — isca.',
+        surtis: 'В норме AVL — isques.',
+        surtin: 'В норме AVL — isquen.',
+        isqui: 'В норме AVL — isca.'
+      };
+
+      function getTodayKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function defaultState() {
+        return {
+          settings: {
+            theme: 'dark',
+            dailyGoal: 50,
+            sound: true,
+            displayMode: 'both',
+            tenses: { present: true, perifrastic: true, imperfet: true, futur: true, subjuntiu: true },
+            groups: { ar: true, er: true, ir: true },
+            types: { regular: true, irregular: true },
+            pronouns: [true, true, true, true, true, true]
+          },
+          progress: {
+            date: getTodayKey(),
+            todayCount: 0,
+            streak: 0,
+            weights: {},
+            verbStats: {}
+          }
+        };
+      }
+
+      function loadState() {
+        const def = defaultState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return def;
+          const parsed = JSON.parse(raw);
+          const merged = {
+            settings: {
+              ...def.settings,
+              ...(parsed.settings || {}),
+              tenses: { ...def.settings.tenses, ...((parsed.settings && parsed.settings.tenses) || {}) },
+              groups: { ...def.settings.groups, ...((parsed.settings && parsed.settings.groups) || {}) },
+              types: { ...def.settings.types, ...((parsed.settings && parsed.settings.types) || {}) },
+              pronouns: Array.isArray(parsed.settings && parsed.settings.pronouns) && parsed.settings.pronouns.length === 6
+                ? parsed.settings.pronouns
+                : def.settings.pronouns
+            },
+            progress: {
+              ...def.progress,
+              ...(parsed.progress || {}),
+              weights: (parsed.progress && parsed.progress.weights) || {},
+              verbStats: (parsed.progress && parsed.progress.verbStats) || {}
+            }
+          };
+          if (merged.progress.date !== getTodayKey()) {
+            merged.progress.date = getTodayKey();
+            merged.progress.todayCount = 0;
+          }
+          return merged;
+        } catch (e) {
+          return def;
+        }
+      }
+
+      let state = loadState();
+      let currentCard = null;
+      let historyStack = [];
+      let isSolved = false;
+      let hadErrorOnCard = false;
+      let currentConjVerb = null;
+      let currentConjTense = 'present';
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      // DOM elements
+      const elAppShell = document.querySelector('.app-shell');
+      const elGoalFill = document.getElementById('goalFill');
+      const elGoalCounter = document.getElementById('goalCounter');
+      const elPracticeCenter = document.getElementById('practiceCenter');
+      const elVerbTranslation = document.getElementById('verbTranslation');
+      const elVerbInfinitive = document.getElementById('verbInfinitive');
+      const elPillTense = document.getElementById('pillTense');
+      const elPillMood = document.getElementById('pillMood');
+      const elInputCard = document.getElementById('inputCard');
+      const elPronounLabel = document.getElementById('pronounLabel');
+      const elAnswerInput = document.getElementById('answerInput');
+      const elMirrorDisplay = document.getElementById('mirrorDisplay');
+      const elAvlTip = document.getElementById('avlTip');
+      const elBtnPrev = document.getElementById('btnPrev');
+      const elBtnTable = document.getElementById('btnTable');
+      const elBtnSpeak = document.getElementById('btnSpeak');
+      const elBtnClear = document.getElementById('btnClear');
+      const elBtnHint = document.getElementById('btnHint');
+      const elRateGroup = document.getElementById('rateGroup');
+      const elBtnCloseKb = document.getElementById('btnCloseKb');
+      const elBtnHard = document.getElementById('btnHard');
+      const elBtnEasy = document.getElementById('btnEasy');
+
+      function normalizeInput(str) {
+        return str.toLowerCase().replace(/\s+/g, ' ').trimStart();
+      }
+
+      function stripAccents(str) {
+        return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      }
+
+      function getFilteredVerbs() {
+        const s = state.settings;
+        return VERBS.filter(v => {
+          if (!s.groups[v.group]) return false;
+          if (v.regular && !s.types.regular) return false;
+          if (!v.regular && !s.types.irregular) return false;
+          return true;
+        });
+      }
+
+      function getActiveTenses() {
+        return TENSES.filter(t => state.settings.tenses[t.id]);
+      }
+
+      function getActivePronouns() {
+        return PRONOUNS.filter(p => state.settings.pronouns[p.idx]);
+      }
+
+      function getAcceptedForms(card) {
+        const entry = card.verb.tenses[card.tense.id][card.pronoun.idx];
+        return [entry.f, ...(entry.alt || [])];
+      }
+
+      function cardKey(card) {
+        return card.verb.id + ':' + card.tense.id + ':' + card.pronoun.idx;
+      }
+
+      function pickNextCard() {
+        const verbs = getFilteredVerbs();
+        const tenses = getActiveTenses();
+        const pronouns = getActivePronouns();
+
+        if (!verbs.length || !tenses.length || !pronouns.length) {
+          currentCard = null;
+          renderEmptyPractice();
+          return;
+        }
+
+        const pool = [];
+        let totalWeight = 0;
+        const prevKey = currentCard ? cardKey(currentCard) : null;
+
+        for (const verb of verbs) {
+          for (const tense of tenses) {
+            for (const pronoun of pronouns) {
+              const key = verb.id + ':' + tense.id + ':' + pronoun.idx;
+              let w = state.progress.weights[key] || 3;
+              if (key === prevKey && verbs.length * tenses.length * pronouns.length > 1) {
+                w = 0.05;
+              }
+              pool.push({ verb, tense, pronoun, w });
+              totalWeight += w;
+            }
+          }
+        }
+
+        let r = Math.random() * totalWeight;
+        let chosen = pool[0];
+        for (const item of pool) {
+          r -= item.w;
+          if (r <= 0) {
+            chosen = item;
+            break;
+          }
+        }
+
+        if (currentCard) {
+          historyStack.push(currentCard);
+          if (historyStack.length > 25) historyStack.shift();
+        }
+
+        currentCard = { verb: chosen.verb, tense: chosen.tense, pronoun: chosen.pronoun };
+        loadCardUI();
+      }
+
+      function renderEmptyPractice() {
+        elVerbTranslation.textContent = 'Нет карточек';
+        elVerbInfinitive.textContent = '—';
+        elPronounLabel.textContent = 'Проверьте фильтры';
+        elMirrorDisplay.innerHTML = '';
+        elAvlTip.textContent = 'Откройте «Настройки», чтобы выбрать времена, глаголы и местоимения.';
+        elAnswerInput.disabled = true;
+        elBtnTable.disabled = true;
+        elBtnSpeak.disabled = true;
+        elBtnHint.style.display = 'none';
+        elBtnClear.style.display = 'none';
+        elRateGroup.classList.remove('visible');
+      }
+
+      function loadCardUI() {
+        if (!currentCard) return;
+        isSolved = false;
+        hadErrorOnCard = false;
+
+        elAnswerInput.disabled = false;
+        elAnswerInput.value = '';
+        elBtnTable.disabled = false;
+        elBtnSpeak.disabled = false;
+        elBtnPrev.disabled = historyStack.length === 0;
+
+        elVerbTranslation.textContent = currentCard.verb.ru;
+        elVerbInfinitive.textContent = currentCard.verb.infinitive;
+
+        const mode = state.settings.displayMode;
+        elVerbTranslation.classList.toggle('hidden-text', mode === 'hide-translation');
+        elVerbInfinitive.classList.toggle('hidden-text', mode === 'hide-infinitive');
+
+        elPillTense.textContent = currentCard.tense.pill;
+        elPillTense.className = 'pill ' + currentCard.tense.pillClass;
+        elPillMood.textContent = currentCard.tense.mood;
+
+        elPronounLabel.textContent = currentCard.pronoun.label;
+        elAvlTip.textContent = '';
+
+        elInputCard.classList.remove('solved');
+        elBtnClear.style.display = 'inline-flex';
+        elBtnHint.style.display = 'inline-flex';
+        elRateGroup.classList.remove('visible');
+
+        renderMirror();
+        updateGoalUI();
+      }
+
+      function findBestTarget(typed, targets) {
+        let best = targets[0];
+        let bestScore = -1;
+        for (const t of targets) {
+          const tl = t.toLowerCase();
+          let exactPrefix = 0;
+          let accentlessPrefix = 0;
+          for (let i = 0; i < Math.min(typed.length, tl.length); i++) {
+            if (typed[i] === tl[i]) exactPrefix++;
+            else break;
+          }
+          for (let i = 0; i < Math.min(typed.length, tl.length); i++) {
+            if (stripAccents(typed[i]) === stripAccents(tl[i])) accentlessPrefix++;
+            else break;
+          }
+          const score = exactPrefix * 10 + accentlessPrefix;
+          if (score > bestScore) {
+            bestScore = score;
+            best = t;
+          }
+        }
+        return best;
+      }
+
+      function renderMirror() {
+        if (!currentCard) return;
+        const raw = elAnswerInput.value;
+        const typed = normalizeInput(raw);
+        const targets = getAcceptedForms(currentCard);
+        const exactMatch = targets.find(t => stripAccents(t.toLowerCase()) === stripAccents(typed.trim()));
+
+        if (exactMatch && typed.trim().length > 0) {
+          isSolved = true;
+          elInputCard.classList.add('solved');
+          elMirrorDisplay.innerHTML = '';
+          const span = document.createElement('span');
+          span.className = 'char-done';
+          span.textContent = exactMatch;
+          elMirrorDisplay.appendChild(span);
+
+          elBtnClear.style.display = 'none';
+          elBtnHint.style.display = 'none';
+          elRateGroup.classList.add('visible');
+
+          if (exactMatch !== targets[0]) {
+            elAvlTip.textContent = 'Верно (допустимый вариант AVL; основная форма: ' + targets[0] + ').';
+          } else {
+            elAvlTip.textContent = '';
+          }
+          return;
+        }
+
+        isSolved = false;
+        elInputCard.classList.remove('solved');
+        elBtnClear.style.display = 'inline-flex';
+        elBtnHint.style.display = 'inline-flex';
+        elRateGroup.classList.remove('visible');
+
+        const bestTarget = findBestTarget(typed, targets).toLowerCase();
+        elMirrorDisplay.innerHTML = '';
+
+        let hasAnyError = false;
+
+        for (let i = 0; i < raw.length; i++) {
+          const ch = raw[i];
+          const chNorm = ch.toLowerCase();
+          const expected = bestTarget[i];
+          const span = document.createElement('span');
+          span.textContent = ch === ' ' ? '\u00A0' : ch;
+
+          if (expected !== undefined && stripAccents(chNorm) === stripAccents(expected)) {
+            span.className = 'char-ok';
+          } else {
+            span.className = 'char-err';
+            hasAnyError = true;
+            hadErrorOnCard = true;
+          }
+          elMirrorDisplay.appendChild(span);
+        }
+
+        const caret = document.createElement('span');
+        caret.className = 'caret';
+        elMirrorDisplay.appendChild(caret);
+
+        const trimmed = typed.trim();
+        if (CENTRAL_TRAPS[trimmed]) {
+          elAvlTip.textContent = CENTRAL_TRAPS[trimmed];
+        } else if (!hasAnyError) {
+          elAvlTip.textContent = '';
+        }
+      }
+
+      function giveHint() {
+        if (!currentCard || isSolved) return;
+        const targets = getAcceptedForms(currentCard);
+        const typed = normalizeInput(elAnswerInput.value);
+        const bestTarget = findBestTarget(typed, targets);
+        const bestLower = bestTarget.toLowerCase();
+
+        let matchedLen = 0;
+        for (let i = 0; i < Math.min(typed.length, bestLower.length); i++) {
+          if (stripAccents(typed[i]) === stripAccents(bestLower[i])) matchedLen++;
+          else break;
+        }
+
+        hadErrorOnCard = true;
+        const nextLen = Math.min(matchedLen + 1, bestTarget.length);
+        elAnswerInput.value = bestTarget.slice(0, nextLen);
+        renderMirror();
+        elAnswerInput.focus();
+      }
+
+      function completeCard(rating) {
+        if (!currentCard || !isSolved) return;
+        const key = cardKey(currentCard);
+        const curWeight = state.progress.weights[key] || 3;
+
+        if (rating === 'hard') {
+          state.progress.weights[key] = Math.min(10, curWeight + 2.5);
+          state.progress.streak = 0;
+        } else {
+          state.progress.weights[key] = Math.max(0.6, curWeight * 0.6);
+          state.progress.streak = hadErrorOnCard ? 0 : state.progress.streak + 1;
+        }
+
+        const vid = currentCard.verb.id;
+        if (!state.progress.verbStats[vid]) {
+          state.progress.verbStats[vid] = { ok: 0, hard: 0 };
+        }
+        if (rating === 'easy' && !hadErrorOnCard) {
+          state.progress.verbStats[vid].ok += 1;
+        } else {
+          state.progress.verbStats[vid].hard += 1;
+        }
+
+        state.progress.todayCount += 1;
+        saveState();
+        updateGoalUI();
+        renderStats();
+        renderVerbsList();
+        pickNextCard();
+        elAnswerInput.focus();
+      }
+
+      function updateGoalUI() {
+        const goal = state.settings.dailyGoal;
+        const count = state.progress.todayCount;
+        const pct = Math.min(100, (count / goal) * 100);
+        elGoalFill.style.width = pct + '%';
+        elGoalCounter.textContent = count + ' / ' + goal;
+      }
+
+      function speakText(text) {
+        if (!state.settings.sound || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'ca-ES';
+          u.rate = 0.92;
+          const voices = window.speechSynthesis.getVoices();
+          const caVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ca'));
+          if (caVoice) u.voice = caVoice;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      // ==================== CONJUGATION TABLE ====================
+      function openConjugation(verb, initialTenseId) {
+        currentConjVerb = verb;
+        currentConjTense = initialTenseId || 'present';
+
+        document.getElementById('conjTitle').textContent = verb.altInfinitive
+          ? verb.infinitive + ' / ' + verb.altInfinitive
+          : verb.infinitive;
+        document.getElementById('conjRu').textContent = verb.ru;
+        document.getElementById('conjEs').textContent = 'es: ' + verb.es;
+        document.getElementById('conjNote').textContent = verb.note;
+
+        renderConjugationTabs();
+        renderConjugationRows();
+        document.getElementById('sub-conjugation').classList.add('open');
+      }
+
+      function renderConjugationTabs() {
+        const container = document.getElementById('conjTenseTabs');
+        container.innerHTML = '';
+        TENSES.forEach(t => {
+          const btn = document.createElement('button');
+          btn.className = 'tense-tab-btn' + (t.id === currentConjTense ? ' active' : '');
+          btn.textContent = t.id === 'subjuntiu' ? 'Subjuntiu' : t.pill;
+          btn.addEventListener('click', () => {
+            currentConjTense = t.id;
+            renderConjugationTabs();
+            renderConjugationRows();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderConjugationRows() {
+        const container = document.getElementById('conjRows');
+        container.innerHTML = '';
+        const list = currentConjVerb.tenses[currentConjTense];
+
+        list.forEach((item, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'conj-item';
+
+          const btn = document.createElement('button');
+          btn.className = 'conj-row-btn';
+          btn.innerHTML =
+            '<span class="conj-pronoun">' +
+              '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6" /></svg>' +
+              '<span>' + PRONOUNS[idx].label + '</span>' +
+            '</span>' +
+            '<span class="conj-form' + (item.irr ? ' irr' : '') + '">' + item.f + '</span>';
+
+          const acc = document.createElement('div');
+          acc.className = 'conj-accordion';
+
+          const noteP = document.createElement('div');
+          noteP.textContent = item.note || currentConjVerb.note;
+          acc.appendChild(noteP);
+
+          if (item.alt && item.alt.length) {
+            const altDiv = document.createElement('div');
+            altDiv.className = 'conj-alt-line';
+            altDiv.textContent = 'Допустимые формы AVL: ' + item.alt.join(', ');
+            acc.appendChild(altDiv);
+          }
+
+          const speakBtn = document.createElement('button');
+          speakBtn.className = 'mini-speak-btn';
+          speakBtn.textContent = '🔊 Произнести';
+          speakBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            speakText(item.f);
+          });
+          acc.appendChild(speakBtn);
+
+          btn.addEventListener('click', () => {
+            wrap.classList.toggle('expanded');
+          });
+
+          wrap.appendChild(btn);
+          wrap.appendChild(acc);
+          container.appendChild(wrap);
+        });
+      }
+
+      // ==================== VERBS LIST ====================
+      function renderVerbsList() {
+        const query = document.getElementById('verbSearch').value.trim().toLowerCase();
+        const container = document.getElementById('verbsListContainer');
+        container.innerHTML = '';
+
+        const filtered = VERBS.filter(v => {
+          if (!query) return true;
+          return v.infinitive.toLowerCase().includes(query) ||
+            (v.altInfinitive && v.altInfinitive.toLowerCase().includes(query)) ||
+            v.ru.toLowerCase().includes(query) ||
+            v.es.toLowerCase().includes(query);
+        });
+
+        if (!filtered.length) {
+          container.innerHTML = '<div class="ios-row static-row"><span style="color:var(--text-secondary)">Ничего не найдено</span></div>';
+          return;
+        }
+
+        filtered.forEach(v => {
+          const stats = state.progress.verbStats[v.id] || { ok: 0, hard: 0 };
+          let dotClass = '';
+          if (stats.ok >= 3 && stats.ok >= stats.hard) dotClass = 'learned';
+          else if (stats.hard > 0 || stats.ok > 0) dotClass = 'review';
+
+          const row = document.createElement('button');
+          row.className = 'ios-row';
+          row.innerHTML =
+            '<span class="verb-row-left">' +
+              '<span class="status-dot ' + dotClass + '"></span>' +
+              '<span>' + v.infinitive + (v.altInfinitive ? ' / ' + v.altInfinitive : '') + '</span>' +
+            '</span>' +
+            '<span class="verb-row-right">' +
+              '<span>' + v.ru + '</span>' +
+              '<svg class="chevron" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6" /></svg>' +
+            '</span>';
+
+          row.addEventListener('click', () => openConjugation(v, 'present'));
+          container.appendChild(row);
+        });
+      }
+
+      // ==================== SETTINGS ====================
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.settings.theme);
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+          metaTheme.setAttribute('content', state.settings.theme === 'dark' ? '#111215' : '#f2f2f7');
+        }
+        document.querySelectorAll('#themeSegment .seg-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.themeVal === state.settings.theme);
+        });
+      }
+
+      function renderSettingsUI() {
+        applyTheme();
+        document.querySelectorAll('#goalSegment .seg-btn').forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.goalVal) === state.settings.dailyGoal);
+        });
+        document.getElementById('toggleSound').checked = state.settings.sound;
+
+        // Tenses subscreen
+        const tensesContainer = document.getElementById('tensesToggleList');
+        tensesContainer.innerHTML = '';
+        TENSES.forEach(t => {
+          const row = document.createElement('div');
+          row.className = 'ios-row static-row';
+          row.innerHTML =
+            '<div class="row-main">' +
+              '<span>' + t.name + '</span>' +
+              '<span class="row-sub">' + t.example + '</span>' +
+            '</div>' +
+            '<label class="ios-switch">' +
+              '<input type="checkbox" ' + (state.settings.tenses[t.id] ? 'checked' : '') + ' />' +
+              '<span class="ios-slider"></span>' +
+            '</label>';
+          row.querySelector('input').addEventListener('change', (e) => {
+            state.settings.tenses[t.id] = e.target.checked;
+            saveState();
+            updateSettingsSummaries();
+            pickNextCard();
+          });
+          tensesContainer.appendChild(row);
+        });
+
+        // Verb filters subscreen
+        const groupsList = document.getElementById('groupFiltersList');
+        groupsList.innerHTML = '';
+        [
+          { key: 'ar', label: 'Глаголы на -AR', ex: 'parlar, donar, estar, anar' },
+          { key: 'er', label: 'Глаголы на -ER / -RE', ex: 'ser, haver, fer, poder, voler, saber, veure, prendre' },
+          { key: 'ir', label: 'Глаголы на -IR', ex: 'dir, venir, eixir' }
+        ].forEach(g => {
+          const row = document.createElement('div');
+          row.className = 'ios-row static-row';
+          row.innerHTML =
+            '<div class="row-main">' +
+              '<span>' + g.label + '</span>' +
+              '<span class="row-sub-plain">' + g.ex + '</span>' +
+            '</div>' +
+            '<label class="ios-switch">' +
+              '<input type="checkbox" ' + (state.settings.groups[g.key] ? 'checked' : '') + ' />' +
+              '<span class="ios-slider"></span>' +
+            '</label>';
+          row.querySelector('input').addEventListener('change', (e) => {
+            state.settings.groups[g.key] = e.target.checked;
+            saveState();
+            updateSettingsSummaries();
+            pickNextCard();
+          });
+          groupsList.appendChild(row);
+        });
+
+        const typesList = document.getElementById('typeFiltersList');
+        typesList.innerHTML = '';
+        [
+          { key: 'regular', label: 'Правильные' },
+          { key: 'irregular', label: 'Неправильные' }
+        ].forEach(tp => {
+          const row = document.createElement('div');
+          row.className = 'ios-row static-row';
+          row.innerHTML =
+            '<span>' + tp.label + '</span>' +
+            '<label class="ios-switch">' +
+              '<input type="checkbox" ' + (state.settings.types[tp.key] ? 'checked' : '') + ' />' +
+              '<span class="ios-slider"></span>' +
+            '</label>';
+          row.querySelector('input').addEventListener('change', (e) => {
+            state.settings.types[tp.key] = e.target.checked;
+            saveState();
+            updateSettingsSummaries();
+            pickNextCard();
+          });
+          typesList.appendChild(row);
+        });
+
+        const pronList = document.getElementById('pronounFiltersList');
+        pronList.innerHTML = '';
+        PRONOUNS.forEach(p => {
+          const row = document.createElement('div');
+          row.className = 'ios-row static-row';
+          row.innerHTML =
+            '<div class="row-main">' +
+              '<span>' + p.label + '</span>' +
+              '<span class="row-sub">' + p.example + '</span>' +
+            '</div>' +
+            '<label class="ios-switch">' +
+              '<input type="checkbox" ' + (state.settings.pronouns[p.idx] ? 'checked' : '') + ' />' +
+              '<span class="ios-slider"></span>' +
+            '</label>';
+          row.querySelector('input').addEventListener('change', (e) => {
+            state.settings.pronouns[p.idx] = e.target.checked;
+            saveState();
+            updateSettingsSummaries();
+            pickNextCard();
+          });
+          pronList.appendChild(row);
+        });
+
+        // Display mode subscreen
+        document.querySelectorAll('#displayModeList .ios-row').forEach(row => {
+          row.classList.toggle('selected', row.dataset.displayMode === state.settings.displayMode);
+        });
+
+        updateSettingsSummaries();
+        renderStats();
+      }
+
+      function updateSettingsSummaries() {
+        const activeTenses = getActiveTenses().length;
+        const filteredCount = getFilteredVerbs().length;
+        document.getElementById('tensesSummary').textContent = activeTenses + ' из ' + TENSES.length;
+        document.getElementById('filtersSummary').textContent = filteredCount + ' гл.';
+        document.getElementById('filterCountBadge').textContent = filteredCount;
+
+        const modeMap = {
+          both: 'Оба',
+          'hide-translation': 'Без перевода',
+          'hide-infinitive': 'Без инфинитива'
+        };
+        document.getElementById('displaySummary').textContent = modeMap[state.settings.displayMode] || 'Оба';
+      }
+
+      function renderStats() {
+        document.getElementById('statStreak').textContent = state.progress.streak;
+        let learned = 0;
+        VERBS.forEach(v => {
+          const st = state.progress.verbStats[v.id];
+          if (st && st.ok >= 3 && st.ok >= st.hard) learned++;
+        });
+        document.getElementById('statLearned').textContent = learned + ' / ' + VERBS.length;
+      }
+
+      // ==================== EVENTS ====================
+      elInputCard.addEventListener('click', () => {
+        if (!elAnswerInput.disabled) elAnswerInput.focus();
+      });
+
+      elAnswerInput.addEventListener('focus', () => elInputCard.classList.add('focused'));
+      elAnswerInput.addEventListener('blur', () => elInputCard.classList.remove('focused'));
+      elAnswerInput.addEventListener('input', renderMirror);
+
+      elAnswerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (isSolved) {
+            completeCard('easy');
+          }
+        }
+      });
+
+      elBtnClear.addEventListener('click', () => {
+        elAnswerInput.value = '';
+        elAvlTip.textContent = '';
+        renderMirror();
+        elAnswerInput.focus();
+      });
+
+      [elBtnClear, elBtnHint, elBtnHard, elBtnEasy].forEach(btn => {
+        btn.addEventListener('mousedown', (e) => e.preventDefault());
+        btn.addEventListener('pointerdown', (e) => e.preventDefault());
+      });
+
+      elBtnCloseKb.addEventListener('click', () => {
+        elAnswerInput.blur();
+      });
+
+      elBtnHint.addEventListener('click', giveHint);
+      elBtnHard.addEventListener('click', () => completeCard('hard'));
+      elBtnEasy.addEventListener('click', () => completeCard('easy'));
+
+      // ==================== IOS KEYBOARD / VISUAL VIEWPORT ====================
+      function updateViewportForKeyboard() {
+        if (!window.visualViewport) return;
+        const vv = window.visualViewport;
+        const isKeyboardOpen = (window.innerHeight - vv.height) > 120;
+
+        if (isKeyboardOpen) {
+          elAppShell.style.height = vv.height + 'px';
+          elAppShell.classList.add('keyboard-open');
+          window.scrollTo(0, 0);
+        } else {
+          elAppShell.classList.remove('keyboard-open');
+          elAppShell.style.height = '100%';
+        }
+      }
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', updateViewportForKeyboard);
+        window.visualViewport.addEventListener('scroll', updateViewportForKeyboard);
+      }
+
+      elBtnPrev.addEventListener('click', () => {
+        if (!historyStack.length) return;
+        currentCard = historyStack.pop();
+        loadCardUI();
+        elAnswerInput.focus({ preventScroll: true });
+      });
+
+      elBtnTable.addEventListener('click', () => {
+        if (currentCard) openConjugation(currentCard.verb, currentCard.tense.id);
+      });
+
+      elBtnSpeak.addEventListener('click', () => {
+        if (!currentCard) return;
+        if (isSolved) {
+          speakText(currentCard.verb.tenses[currentCard.tense.id][currentCard.pronoun.idx].f);
+        } else {
+          speakText(currentCard.verb.infinitive);
+        }
+      });
+
+      document.getElementById('conjSpeakBtn').addEventListener('click', () => {
+        if (currentConjVerb) speakText(currentConjVerb.infinitive);
+      });
+
+      document.getElementById('verbSearch').addEventListener('input', renderVerbsList);
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + tab));
+          document.querySelectorAll('.subscreen').forEach(sub => sub.classList.remove('open'));
+          if (tab === 'verbs') renderVerbsList();
+          if (tab === 'settings') renderStats();
+        });
+      });
+
+      // Open / close subscreens
+      document.querySelectorAll('[data-open-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.openSub).classList.add('open');
+        });
+      });
+
+      document.querySelectorAll('[data-close-sub]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.closeSub).classList.remove('open');
+        });
+      });
+
+      // Theme segmented
+      document.querySelectorAll('#themeSegment .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.settings.theme = btn.dataset.themeVal;
+          saveState();
+          applyTheme();
+        });
+      });
+
+      // Daily goal segmented
+      document.querySelectorAll('#goalSegment .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.settings.dailyGoal = Number(btn.dataset.goalVal);
+          saveState();
+          document.querySelectorAll('#goalSegment .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+          updateGoalUI();
+        });
+      });
+
+      // Sound toggle
+      document.getElementById('toggleSound').addEventListener('change', (e) => {
+        state.settings.sound = e.target.checked;
+        saveState();
+      });
+
+      // Display mode list
+      document.querySelectorAll('#displayModeList .ios-row').forEach(row => {
+        row.addEventListener('click', () => {
+          state.settings.displayMode = row.dataset.displayMode;
+          saveState();
+          document.querySelectorAll('#displayModeList .ios-row').forEach(r => r.classList.toggle('selected', r === row));
+          updateSettingsSummaries();
+          if (currentCard) loadCardUI();
+        });
+      });
+
+      // Reset progress
+      document.getElementById('btnResetProgress').addEventListener('click', () => {
+        if (!confirm('Сбросить всю статистику и прогресс повторений?')) return;
+        state.progress = {
+          date: getTodayKey(),
+          todayCount: 0,
+          streak: 0,
+          weights: {},
+          verbStats: {}
+        };
+        historyStack = [];
+        saveState();
+        updateGoalUI();
+        renderStats();
+        renderVerbsList();
+        pickNextCard();
+      });
+
+      // Init
+      renderSettingsUI();
+      renderVerbsList();
+      updateGoalUI();
+      pickNextCard();
+    })();
+  </script>
+<script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js');
+    }
+  </script>
+</body>
+</html>
