@@ -1112,6 +1112,15 @@
       bottom: 0;
       left: 0;
       right: 0;
+      width: 100%;
+      background: var(--tab-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--separator);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
     }
 
     .tab-btn {
@@ -2334,7 +2343,7 @@
         btn.addEventListener('click', () => {
           document.getElementById(btn.dataset.openSub).classList.add('open');
         });
-      });
+      }); 
 
       // Swipe right from left edge to close subscreens (iOS-like)
       document.querySelectorAll('.subscreen').forEach(sub => {
