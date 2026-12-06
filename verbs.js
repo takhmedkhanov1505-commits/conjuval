@@ -1789,3 +1789,292 @@ const VERBS = [
     }
   }
 ];
+
+const IMPERATIU_PATCH = {
+  parlar: [
+    null,
+    { f: 'parla', irr: false, note: 'Форма 2-го лица ед. ч. совпадает с 3-м лицом Present.' },
+    { f: 'parle', irr: false, note: 'Валенсийский Imperatiu 1-го спр. для vosté на -e (не parli).' },
+    { f: 'parlem', irr: false },
+    { f: 'parleu', irr: false },
+    { f: 'parlen', irr: false, note: 'Валенсийский Imperatiu для vostés на -en (не parlin).' }
+  ],
+  donar: [
+    null,
+    { f: 'dona', alt: ['dóna'], irr: false, note: 'По реформе 2016 г. без акцента (старое dóna также принимается).' },
+    { f: 'done', irr: false, note: 'Валенсийская форма на -e (не doni).' },
+    { f: 'donem', irr: false },
+    { f: 'doneu', irr: false },
+    { f: 'donen', irr: false, note: 'Валенсийская форма на -en (не donin).' }
+  ],
+  ser: [
+    null,
+    { f: 'sigues', alt: ['sies'], irr: true, note: 'Норма AVL: sigues (также традиционное sies).' },
+    { f: 'siga', alt: ['sia'], irr: true, note: 'Валенсийская форма AVL: siga (не sigui).' },
+    { f: 'siguem', alt: ['siem'], irr: true },
+    { f: 'sigueu', alt: ['sieu'], irr: true },
+    { f: 'siguen', alt: ['sien'], irr: true, note: 'Валенсийская форма AVL: siguen (не siguin).' }
+  ],
+  estar: [
+    null,
+    { f: 'estigues', irr: true, note: 'Норма AVL: велярная основа estigu-.' },
+    { f: 'estiga', irr: true, note: 'Валенсийская форма AVL: estiga (не estigui).' },
+    { f: 'estiguem', irr: true },
+    { f: 'estigueu', irr: true },
+    { f: 'estiguen', irr: true, note: 'Валенсийская форма AVL: estiguen (не estiguin).' }
+  ],
+  haver: [
+    null,
+    { f: 'hages', irr: true, note: 'В императиве почти не употребляется (встречается лишь в редких устойчивых выражениях).' },
+    { f: 'haja', irr: true, note: 'Нормативная форма AVL (употребляется крайне редко).' },
+    { f: 'hàgem', alt: ['haguem'], irr: true, note: 'Норма AVL: hàgem / haguem (употребляется крайне редко).' },
+    { f: 'hàgeu', alt: ['hagueu'], irr: true, note: 'Норма AVL: hàgeu / hagueu (употребляется крайне редко).' },
+    { f: 'hagen', irr: true, note: 'Нормативная форма AVL (употребляется крайне редко).' }
+  ],
+  anar: [
+    null,
+    { f: 'ves', alt: ['vés'], irr: true, note: 'По реформе 2016 г. ves пишется без акцента (старое vés также принимается).' },
+    { f: 'vaja', irr: true, note: 'Валенсийская форма AVL: vaja (не vagi).' },
+    { f: 'anem', irr: false },
+    { f: 'aneu', irr: false },
+    { f: 'vagen', irr: true, note: 'Перед e пишется g: vagen (не vagin).' }
+  ],
+  fer: [
+    null,
+    { f: 'fes', irr: true, note: 'Неправильная усечённая форма.' },
+    { f: 'faça', irr: true, note: 'Валенсийская форма AVL с ç: faça (не faci).' },
+    { f: 'fem', irr: false },
+    { f: 'feu', irr: false },
+    { f: 'facen', irr: true, note: 'Перед e пишется c: facen (не facin).' }
+  ],
+  dir: [
+    null,
+    { f: 'digues', irr: true, note: 'Велярная основа digu-.' },
+    { f: 'diga', irr: true, note: 'Валенсийская форма AVL: diga (не digui).' },
+    { f: 'diguem', irr: true },
+    { f: 'digueu', irr: true },
+    { f: 'diguen', irr: true, note: 'Валенсийская форма AVL: diguen (не diguin).' }
+  ],
+  poder: [
+    null,
+    { f: 'pugues', irr: true, note: 'В императиве почти не употребляется; нормативная форма AVL.' },
+    { f: 'puga', irr: true, note: 'Валенсийская форма AVL (в императиве почти не употребляется).' },
+    { f: 'puguem', irr: true, note: 'Употребляется крайне редко.' },
+    { f: 'pugueu', irr: true, note: 'Употребляется крайне редко.' },
+    { f: 'puguen', irr: true, note: 'Валенсийская форма AVL (употребляется крайне редко).' }
+  ],
+  voler: [
+    null,
+    { f: 'vulgues', alt: ['vullgues'], irr: true, note: 'Норма AVL: равноправны vulgues и vullgues.' },
+    { f: 'vulga', alt: ['vullga'], irr: true, note: 'Норма AVL: vulga / vullga (не vulgui).' },
+    { f: 'vulguem', alt: ['vullguem'], irr: true },
+    { f: 'vulgueu', alt: ['vullgueu'], irr: true },
+    { f: 'vulguen', alt: ['vullguen'], irr: true, note: 'Норма AVL: vulguen / vullguen (не vulguin).' }
+  ],
+  saber: [
+    null,
+    { f: 'sàpies', alt: ['sàpigues'], irr: true, note: 'Норма AVL: sàpies (валенсийская) и sàpigues.' },
+    { f: 'sàpia', alt: ['sàpiga'], irr: true, note: 'Норма AVL: sàpia и sàpiga.' },
+    { f: 'sapiem', alt: ['sapiguem'], irr: true },
+    { f: 'sapieu', alt: ['sapigueu'], irr: true },
+    { f: 'sàpien', alt: ['sàpiguen'], irr: true }
+  ],
+  venir: [
+    null,
+    { f: 'vingues', alt: ['vine'], irr: true, note: 'Норма AVL: vingues и vine.' },
+    { f: 'vinga', irr: true, note: 'Валенсийская форма AVL: vinga (не vingui).' },
+    { f: 'vinguem', irr: true },
+    { f: 'veniu', alt: ['vingueu'], irr: false, note: 'Основная форма veniu (встречается также vingueu).' },
+    { f: 'vinguen', irr: true, note: 'Валенсийская форма AVL: vinguen (не vinguin).' }
+  ],
+  veure: [
+    null,
+    { f: 'veges', alt: ['veu'], irr: true, note: 'Норма AVL: veges и veu.' },
+    { f: 'veja', irr: true, note: 'Валенсийская форма AVL: veja (не vegi).' },
+    { f: 'vegem', irr: true },
+    { f: 'vegeu', alt: ['veieu'], irr: true },
+    { f: 'vegen', irr: true, note: 'Валенсийская форма AVL: vegen (не vegin).' }
+  ],
+  prendre: [
+    null,
+    { f: 'pren', irr: false },
+    { f: 'prenga', irr: true, note: 'Валенсийская форма AVL: prenga (не prengui).' },
+    { f: 'prenguem', irr: true },
+    { f: 'preneu', irr: false },
+    { f: 'prenguen', irr: true, note: 'Валенсийская форма AVL: prenguen (не prenguin).' }
+  ],
+  eixir: [
+    null,
+    { f: 'ix', irr: true, note: 'Валенсийская норма AVL: ix (не surt).' },
+    { f: 'isca', irr: true, note: 'Валенсийская форма AVL: isca (не surti).' },
+    { f: 'eixim', alt: ['isquem'], irr: false, note: 'Основная форма eixim (по Subjuntiu также isquem).' },
+    { f: 'eixiu', irr: false },
+    { f: 'isquen', irr: true, note: 'Валенсийская форма AVL: isquen (не surtin).' }
+  ],
+  tindre: [
+    null,
+    { f: 'tingues', alt: ['ten'], irr: true, note: 'Норма AVL: tingues и ten.' },
+    { f: 'tinga', irr: true, note: 'Валенсийская форма AVL: tinga (не tingui).' },
+    { f: 'tinguem', irr: true },
+    { f: 'teniu', alt: ['tingueu'], irr: false, note: 'Основная форма teniu (также tingueu).' },
+    { f: 'tinguen', irr: true, note: 'Валенсийская форма AVL: tinguen (не tinguin).' }
+  ],
+  posar: [
+    null,
+    { f: 'posa', irr: false },
+    { f: 'pose', irr: false, note: 'Валенсийская форма на -e (не posi).' },
+    { f: 'posem', irr: false },
+    { f: 'poseu', irr: false },
+    { f: 'posen', irr: false }
+  ],
+  pensar: [
+    null,
+    { f: 'pensa', irr: false },
+    { f: 'pense', irr: false, note: 'Валенсийская форма на -e (не pensi).' },
+    { f: 'pensem', irr: false },
+    { f: 'penseu', irr: false },
+    { f: 'pensen', irr: false }
+  ],
+  trobar: [
+    null,
+    { f: 'troba', irr: false },
+    { f: 'trobe', irr: false, note: 'Валенсийская форма на -e (не trobi).' },
+    { f: 'trobem', irr: false },
+    { f: 'trobeu', irr: false },
+    { f: 'troben', irr: false }
+  ],
+  arribar: [
+    null,
+    { f: 'arriba', irr: false },
+    { f: 'arribe', irr: false, note: 'Валенсийская форма на -e (не arribi).' },
+    { f: 'arribem', irr: false },
+    { f: 'arribeu', irr: false },
+    { f: 'arriben', irr: false }
+  ],
+  passar: [
+    null,
+    { f: 'passa', irr: false },
+    { f: 'passe', irr: false, note: 'Валенсийская форма на -e (не passi).' },
+    { f: 'passem', irr: false },
+    { f: 'passeu', irr: false },
+    { f: 'passen', irr: false }
+  ],
+  quedar: [
+    null,
+    { f: 'queda', irr: false },
+    { f: 'quede', irr: false, note: 'Валенсийская форма на -e (не quedi).' },
+    { f: 'quedem', irr: false },
+    { f: 'quedeu', irr: false },
+    { f: 'queden', irr: false }
+  ],
+  portar: [
+    null,
+    { f: 'porta', irr: false },
+    { f: 'porte', irr: false, note: 'Валенсийская форма на -e (не porti).' },
+    { f: 'portem', irr: false },
+    { f: 'porteu', irr: false },
+    { f: 'porten', irr: false }
+  ],
+  deixar: [
+    null,
+    { f: 'deixa', irr: false },
+    { f: 'deixe', irr: false, note: 'Валенсийская форма на -e (не deixi).' },
+    { f: 'deixem', irr: false },
+    { f: 'deixeu', irr: false },
+    { f: 'deixen', irr: false }
+  ],
+  tornar: [
+    null,
+    { f: 'torna', irr: false },
+    { f: 'torne', irr: false, note: 'Валенсийская форма на -e (не torni).' },
+    { f: 'tornem', irr: false },
+    { f: 'torneu', irr: false },
+    { f: 'tornen', irr: false }
+  ],
+  menjar: [
+    null,
+    { f: 'menja', irr: false },
+    { f: 'menge', irr: false, note: 'Чередование j → g перед e; валенсийское окончание -e (не mengi).' },
+    { f: 'mengem', irr: false },
+    { f: 'mengeu', irr: false },
+    { f: 'mengen', irr: false }
+  ],
+  beure: [
+    null,
+    { f: 'beu', irr: false },
+    { f: 'bega', irr: true, note: 'Валенсийская форма AVL: bega (не begui).' },
+    { f: 'beguem', irr: true },
+    { f: 'beveu', irr: true, note: 'Чередование u → v перед гласной.' },
+    { f: 'beguen', irr: true, note: 'Валенсийская форма AVL: beguen (не beguin).' }
+  ],
+  dormir: [
+    null,
+    { f: 'dorm', irr: false },
+    { f: 'dorma', irr: false, note: 'Чистый глагол 3-го спр.: валенсийская форма на -a (не dormi).' },
+    { f: 'dormim', irr: false },
+    { f: 'dormiu', irr: false },
+    { f: 'dormen', irr: false, note: 'Валенсийская форма на -en (не dormin).' }
+  ],
+  viure: [
+    null,
+    { f: 'viu', irr: false },
+    { f: 'visca', irr: true, note: 'Валенсийская форма AVL: visca (не visqui).' },
+    { f: 'visquem', irr: true },
+    { f: 'viviu', irr: true },
+    { f: 'visquen', irr: true, note: 'Валенсийская форма AVL: visquen (не visquin).' }
+  ],
+  treballar: [
+    null,
+    { f: 'treballa', irr: false },
+    { f: 'treballe', irr: false, note: 'Валенсийская форма на -e (не treballi).' },
+    { f: 'treballem', irr: false },
+    { f: 'treballeu', irr: false },
+    { f: 'treballen', irr: false }
+  ],
+  estudiar: [
+    null,
+    { f: 'estudia', irr: false },
+    { f: 'estudie', irr: false, note: 'Валенсийская форма без диерезиса: estudie (не estudiï).' },
+    { f: 'estudiem', irr: false },
+    { f: 'estudieu', irr: false },
+    { f: 'estudien', irr: false }
+  ],
+  aprendre: [
+    null,
+    { f: 'aprén', alt: ['aprèn'], irr: false, note: 'По валенсийской норме AVL закрытый акцент é: aprén.' },
+    { f: 'aprenga', irr: true, note: 'Валенсийская форма AVL: aprenga (не aprengui).' },
+    { f: 'aprenguem', irr: true },
+    { f: 'apreneu', irr: false },
+    { f: 'aprenguen', irr: true }
+  ],
+  entendre: [
+    null,
+    { f: 'entén', irr: false, note: 'Окситон на -n с закрытым акцентом é.' },
+    { f: 'entenga', irr: true, note: 'Валенсийская форма AVL: entenga (не entengui).' },
+    { f: 'entenguem', irr: true },
+    { f: 'enteneu', irr: false },
+    { f: 'entenguen', irr: true }
+  ],
+  llegir: [
+    null,
+    { f: 'llegix', irr: false, note: 'Валенсийский инхоативный императив на -ix (не llegeix).' },
+    { f: 'llegisca', irr: false, note: 'Валенсийская форма AVL: llegisca (не llegeixi).' },
+    { f: 'llegim', irr: false },
+    { f: 'llegiu', irr: false },
+    { f: 'llegisquen', irr: false, note: 'Валенсийская форма AVL: llegisquen (не llegeixin).' }
+  ],
+  escriure: [
+    null,
+    { f: 'escriu', irr: false },
+    { f: 'escriga', irr: true, note: 'Валенсийская форма AVL: escriga (не escrigui).' },
+    { f: 'escriguem', irr: true },
+    { f: 'escriviu', irr: true },
+    { f: 'escriguen', irr: true }
+  ]
+};
+
+VERBS.forEach(v => {
+  if (!v.tenses.imperatiu && IMPERATIU_PATCH[v.id]) {
+    v.tenses.imperatiu = IMPERATIU_PATCH[v.id];
+  }
+});
