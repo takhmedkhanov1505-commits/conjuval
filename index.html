@@ -88,6 +88,14 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
     }
 
     html, body {
@@ -97,6 +105,8 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       -webkit-font-smoothing: antialiased;
       overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: manipulation;
     }
 
     .app-shell {
@@ -1239,7 +1249,7 @@
             <circle cx="11" cy="11" r="7" />
             <line x1="20" y1="20" x2="16.2" y2="16.2" />
           </svg>
-          <input id="verbSearch" class="search-input" type="search" placeholder="Поиск" autocomplete="off" />
+          <input id="verbSearch" class="search-input" type="text" inputmode="search" placeholder="Поиск" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
         </div>
       </div>
       <div id="verbsListContainer" class="ios-group"></div>
@@ -2358,6 +2368,7 @@
           document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
           document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === 'screen-' + tab));
           document.querySelectorAll('.subscreen').forEach(sub => sub.classList.remove('open'));
+          document.getElementById('verbSearch').disabled = (tab !== 'verbs');
           if (tab === 'verbs') renderVerbsList();
           if (tab === 'settings') renderStats();
         });
